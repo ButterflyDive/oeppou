@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="经纬 MERIDIAN — 面向个人研究者的全球资本雷达。">
+  <title>经纬 MERIDIAN · 全球资本雷达</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!--
+    设计假设：
+    - 产品面向同时观察地区轮动、风险资产、外汇与加密市场的中文个人研究者。
+    - 第一版优先完成“形成判断 → 查看证据 → 核验来源”，不提供交易执行。
+    - 全球地区表现使用美国上市 ETF 代理，并在界面中明确披露。
+    - 未配置 Twelve Data key 时只显示持续标注的预览数据，不冒充实时行情。
+    - 桌面端是主要工作场景；移动端重排为摘要流，不缩小桌面网格。
+  -->
+
+  <a class="skip-link" href="#main-content">跳至市场内容</a>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="经纬 MERIDIAN 首页">
+      <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+      <span class="brand-name"><strong>经纬</strong><em>MERIDIAN</em></span>
+      <span class="brand-edition">RESEARCH DESK / 01</span>
+    </a>
+
+    <div class="topbar-center" aria-label="数据状态">
+      <span class="status-pill" id="mode-pill"><i></i><b>正在检查数据源</b></span>
+      <span class="provider-label" id="provider-label">TWELVE DATA · REST</span>
+      <span class="credit-label" id="credit-label">8 CR / MIN · 800 / DAY</span>
+    </div>
+
+    <div class="topbar-actions">
+      <time id="clock" class="clock" datetime="">--:--:-- <small>CST</small></time>
+      <button class="text-action" id="method-button" type="button">方法</button>
+      <button class="icon-action" id="command-button" type="button" aria-label="打开命令面板">
+        <span>⌘</span><kbd>/</kbd>
+      </button>
+      <button class="refresh-action" id="refresh-button" type="button">
+        <span class="refresh-icon" aria-hidden="true"></span>
+        <b>刷新</b>
+        <small>R</small>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <nav class="scope-rail" aria-label="市场范围">
+      <p class="rail-label">SCOPE</p>
+      <div class="scope-tabs" role="tablist" aria-label="选择市场范围">
+        <button class="scope-tab active" type="button" role="tab" aria-selected="true" data-universe="regions">
+          <span class="scope-index">01</span><b>地区</b><small>REGIONS</small>
+        </button>
+        <button class="scope-tab" type="button" role="tab" aria-selected="false" data-universe="risk">
+          <span class="scope-index">02</span><b>风险</b><small>RISK</small>
+        </button>
+        <button class="scope-tab" type="button" role="tab" aria-selected="false" data-universe="fx">
+          <span class="scope-index">03</span><b>外汇</b><small>FX</small>
+        </button>
+        <button class="scope-tab" type="button" role="tab" aria-selected="false" data-universe="crypto">
+          <span class="scope-index">04</span><b>加密</b><small>CRYPTO</small>
+        </button>
+        <button class="scope-tab" type="button" role="tab" aria-selected="false" data-universe="ashares">
+          <span class="scope-index">05</span><b>龙头</b><small>CHINA CORE</small>
+        </button>
+      </div>
+      <div class="rail-footer">
+        <span>UTC+8</span>
+        <span>个人研究</span>
+      </div>
+    </nav>
+
+    <main id="main-content" class="main-content">
+      <section class="market-brief" aria-labelledby="brief-title">
+        <div class="brief-copy">
+          <div class="section-kicker">
+            <span>NOW / 今日判断</span>
+            <time id="brief-asof">等待数据</time>
+          </div>
+          <h1 id="brief-title">正在建立今天的市场坐标。</h1>
+          <p id="brief-summary">系统将根据当前范围内的真实报价计算市场宽度、离散度与领涨结构。判断规则会和结果一起展示。</p>
+          <div class="brief-evidence" id="brief-evidence" aria-label="判断证据摘要"></div>
+        </div>
+
+        <div class="market-compass" aria-label="市场状态罗盘">
+          <div class="compass-topline"><span>MARKET POSTURE</span><b id="posture-code">CALIBRATING</b></div>
+          <div class="compass-stage">
+            <div class="compass-orbit orbit-one"></div>
+            <div class="compass-orbit orbit-two"></div>
+            <div class="compass-axis axis-x"></div>
+            <div class="compass-axis axis-y"></div>
+            <div class="compass-dot" id="compass-dot"></div>
+            <span class="axis-label axis-risk">RISK</span>
+            <span class="axis-label axis-defense">DEFENSE</span>
+            <span class="axis-label axis-broad">BROAD</span>
+            <span class="axis-label axis-narrow">NARROW</span>
+          </div>
+          <div class="compass-metrics">
+            <div><span>宽度</span><b id="breadth-value">—</b></div>
+            <div><span>离散度</span><b id="dispersion-value">—</b></div>
+            <div><span>样本</span><b id="sample-value">—</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="signal-section" aria-labelledby="signal-title">
+        <div class="section-head">
+          <div>
+            <span class="section-number">01</span>
+            <div>
+              <h2 id="signal-title">全球信号带</h2>
+              <p id="universe-description">用上市 ETF 观察地区相对表现</p>
+            </div>
+          </div>
+          <div class="section-controls">
+            <span class="refresh-note" id="refresh-note">自动刷新 · 10 MIN</span>
+            <button type="button" class="view-toggle active" data-view="cards">卡片</button>
+            <button type="button" class="view-toggle" data-view="table">表格</button>
+          </div>
+        </div>
+
+        <div class="signal-grid" id="signal-grid" aria-live="polite"></div>
+        <div class="signal-table-wrap" id="signal-table-wrap" hidden>
+          <table class="signal-table">
+            <thead><tr><th>代理标的</th><th>市场</th><th>最新</th><th>日变化</th><th>日内区间</th><th>状态</th></tr></thead>
+            <tbody id="signal-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="lower-grid">
+        <section class="evidence-ledger" aria-labelledby="evidence-title">
+          <div class="section-head compact">
+            <div>
+              <span class="section-number">02</span>
+              <div><h2 id="evidence-title">证据账本</h2><p>判断必须允许出现反证</p></div>
+            </div>
+            <span class="ledger-count" id="ledger-count">0 SIGNALS</span>
+          </div>
+          <div class="ledger-list" id="ledger-list"></div>
+        </section>
+
+        <section class="watch-desk" aria-labelledby="watch-title">
+          <div class="section-head compact">
+            <div>
+              <span class="section-number">03</span>
+              <div><h2 id="watch-title">观察台</h2><p>把判断转成下一次检查</p></div>
+            </div>
+            <button class="add-watch" id="add-watch" type="button">＋ 添加观察</button>
+          </div>
+          <div class="watch-list" id="watch-list"></div>
+        </section>
+      </div>
+
+      <footer class="page-footer">
+        <p id="footer-source">数据由 Twelve Data 提供。地区数据使用美国上市 ETF 作为代理，不等同于当地指数现货。</p>
+        <p>仅供信息展示与产品原型验证，不构成投资建议。</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+  <aside class="detail-drawer" id="detail-drawer" aria-labelledby="detail-title" aria-hidden="true">
+    <header class="drawer-header">
+      <div><span>ASSET INSPECTOR</span><b id="detail-mode">PROXY</b></div>
+      <button type="button" id="drawer-close" aria-label="关闭详情">关闭 <kbd>ESC</kbd></button>
+    </header>
+    <div class="drawer-body">
+      <div class="detail-identity">
+        <span id="detail-symbol">—</span>
+        <h2 id="detail-title">选择一个市场信号</h2>
+        <p id="detail-proxy">点击资产卡片查看数据口径与历史序列。</p>
+      </div>
+      <div class="detail-price-row">
+        <strong id="detail-price">—</strong>
+        <span id="detail-change">—</span>
+      </div>
+      <div class="detail-chart" id="detail-chart">
+        <div class="chart-placeholder"><span>40D SERIES</span><p>连接真实 API 后按需加载</p></div>
+      </div>
+      <dl class="detail-kv" id="detail-kv"></dl>
+      <div class="method-note">
+        <span>METHOD NOTE</span>
+        <p id="detail-method">代理资产用于观察方向和风险偏好，不替代当地市场的官方指数报价。</p>
+      </div>
+    </div>
+  </aside>
+
+  <dialog class="command-dialog" id="command-dialog">
+    <form method="dialog">
+      <div class="command-input-row">
+        <span>⌘</span>
+        <input id="command-input" type="search" placeholder="输入命令或市场范围…" autocomplete="off" aria-label="命令搜索">
+        <kbd>ESC</kbd>
+      </div>
+      <div class="command-results" id="command-results"></div>
+    </form>
+  </dialog>
+
+  <dialog class="method-dialog" id="method-dialog">
+    <form method="dialog">
+      <header><div><span>METHODOLOGY / 01</span><h2>我们怎样描述“全球市场”</h2></div><button value="close" aria-label="关闭方法说明">关闭</button></header>
+      <div class="method-grid">
+        <article><span>01</span><h3>免费数据有边界</h3><p>美国实时行情、外汇与加密货币可以进入免费个人研究原型；完整国际交易所实时展示通常涉及授权和付费。</p></article>
+        <article><span>02</span><h3>地区使用 ETF 代理</h3><p>EWJ、VGK、FXI、INDA、EWZ 等是美国上市资产。它们反映资金可交易的地区方向，但不冒充日经、恒生或当地现货指数。</p></article>
+        <article><span>03</span><h3>判断来自规则</h3><p>今日判断由上涨样本比例、平均变化、领涨结构和离散度共同生成。系统同时展示支持与冲突信号。</p></article>
+        <article><span>04</span><h3>龙头股是研究样本</h3><p>中国龙头覆盖 A股与港股，按行业代表性人工选取。报价和日线来自公开行情接口，集合不等同于指数或投资组合。</p></article>
+      </div>
+      <footer><span>PROVIDER</span><b>Twelve Data Basic</b><span>DEFAULT CADENCE</span><b>10 min</b></footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js?v=9" defer></script>
+</body>
+</html>
